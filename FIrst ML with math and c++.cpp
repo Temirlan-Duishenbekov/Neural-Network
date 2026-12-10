@@ -1,45 +1,115 @@
+#include <bits/stdc++.h>
+#include <cstdlib>
 
-#include <iostream>
 using namespace std;
 
-float A[4] = {1, 2, 3, 4};
-float B[4] = {2, 3, 4, 5};
-float C[4] = {3, 5, 7, 9};
+// Number of waight
+const float N1  = 3 * 2 + 3;
+const float B1 = 3 * 1 + 1;
 
+// Input 1 data
+const int N = 100;
+
+float Data[N] = {
+    1,2,3,4,5,6,7,8,9,10,
+    2,3,4,5,6,7,8,9,10,11,
+    3,4,5,6,7,8,9,10,11,12,
+    4,5,6,7,8,9,10,11,12,13,
+    5,6,7,8,9,10,11,12,13,14,
+    6,7,8,9,10,11,12,13,14,15,
+    7,8,9,10,11,12,13,14,15,16,
+    8,9,10,11,12,13,14,15,16,17,
+    9,10,11,12,13,14,15,16,17,18,
+    10,11,12,13,14,15,16,17,18,19
+};
+// Input 2 Data
+float Data1[N] = {
+    2,1,3,2,4,3,5,4,6,5,
+    3,2,4,3,5,4,6,5,7,6,
+    4,3,5,4,6,5,7,6,8,7,
+    5,4,6,5,7,6,8,7,9,8,
+    6,5,7,6,8,7,9,8,10,9,
+    7,6,8,7,9,8,10,9,11,10,
+    8,7,9,8,10,9,11,10,12,11,
+    9,8,10,9,11,10,12,11,13,12,
+    10,9,11,10,12,11,13,12,14,13,
+    11,10,12,11,13,12,14,13,15,14
+};
+// Desire data
+float Data_out[N] = {
+    13,10,20,19,27,26,34,33,41,40,
+    18,17,23,24,32,31,37,38,46,45,
+    23,22,28,29,37,36,42,43,51,50,
+    28,27,33,34,42,41,47,48,56,55,
+    33,32,38,39,47,46,52,53,61,60,
+    38,37,43,44,52,51,57,58,66,65,
+    43,42,48,49,57,56,62,63,71,70,
+    48,47,53,54,62,61,67,68,76,75,
+    53,52,58,59,67,66,72,73,81,80,
+    58,57,63,64,72,71,77,78,86,85
+};
+
+
+// Waight class and filled out with rand value
+class Waight{
+	public:
+		float W[9];
+	Waight(){
+		for (int i=0; i<N1; i++){
+				W[i] = rand();
+		}
+	}
+};
+
+// Bais class and filled out with rand value
+class Bais{
+	public:
+		float B[4];
+	Bais(){
+		for (int i=0; i<B1; i++){
+				B[i] = rand();
+		}
+	}
+};
+
+// Activation function
+float Relu(float x){
+	if (x > 0){
+		return x;
+	} else return 0;
+}
+
+//forward pass
+float Forward(float& Data, float& Data1, float& W, float& W1, float& B){
+	float Z = (Data * W + B)+(Data1 * W1 + B);
+	float Y_p = Relu(Z);
+	return Y_p;
+}
+//cheking if we in the massive else not return N1
 
 int main(){
-	float W1 = 1, W2 = 1, b = 1;
-	float Y_prediction = 0;
-	float lerning_rate = 0.01;
-	for (int epoch=0; epoch < 1000; epoch++){
-		float real_number = 0;
-		for (int i=0; i<4; i++){
-			// forward pass
-			Y_prediction = W1*A[i] + W2*B[i] + b; 
-			
-			// loss
-			float loss = Y_prediction - C[i];
-			
-			// derivativ respect to x
-			float dloss = 2*(loss);
-			float dzw1 = dloss * A[i];
-			float dzw2 = dloss * B[i];
-			float dzb = dloss * 1;
-			
-			// back propagation
-			W1 -= lerning_rate * dzw1;
-			W2 -= lerning_rate * dzw2;
-			b -= lerning_rate * dzb;
-			real_number = C[i];
+	Waight W;
+	Bais B;
+	float Y_p = 0;
+	float Loss = 0;
+	for (int epoch=0; epoch<1000; epoch++){
+		for (int data_inx=0; data_inx<N; data_inx++){
+			for (int w_inx=0; w_inx<N1; w_inx++){
+				int w_inxp = w_inx;
+				int w_inx1 = w_inx+1;
+				if (w_inxp >= N1-1){
+					w_inxp = N1-1;
+				}
+				if (w_inx1 > N1){
+				w_inx1 = N1;
+				}
+				for (int b_inx=0; b_inx<B1; b_inx++){
+					Y_p =	Forward(Data[data_inx], Data1[data_inx], W.W[w_inxp], W.W[w_inx1], B.B[b_inx]);
+					Loss = (Y_p - Data_out[data_inx])*(Y_p - Data_out[data_inx]);
+				}
+			}
 		}
-		if (epoch % 100 == 0) {
-    	cout << "Epoch: " << epoch
-         << " | W1: " << W1
-         << " | W2: " << W2
-         << " | b: " << b
-         << " | real number: " << real_number
-         << " | Prediction: " << Y_prediction << endl;
-		}
+		
 	}
 }
 
