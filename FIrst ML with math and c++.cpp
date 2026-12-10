@@ -85,8 +85,18 @@ float Forward(float& Data, float& Data1, float& W, float& W1, float& B){
 	float Y_p = Relu(Z);
 	return Y_p;
 }
-//cheking if we in the massive else not return N1
+void Backward(float dZ, float& W1, float& W2, float& B, float X1, float X2) {
 
+    float learning_rate = 0.01;
+
+    float dW1 = dZ * X1;
+    float dW2 = dZ * X2;
+    float dB = dZ;
+
+    W1 -= learning_rate * dW1;
+    W2 -= learning_rate * dW2;
+    B  -= learning_rate * dB;
+}
 int main(){
 	Waight W;
 	Bais B;
@@ -95,6 +105,8 @@ int main(){
 	for (int epoch=0; epoch<1000; epoch++){
 		for (int data_inx=0; data_inx<N; data_inx++){
 			for (int w_inx=0; w_inx<N1; w_inx++){
+				//#######
+				// i dont used second for because take log(n*M) i just check condition and compare each other it should like log(n+1)
 				int w_inxp = w_inx;
 				int w_inx1 = w_inx+1;
 				if (w_inxp >= N1-1){
@@ -103,11 +115,17 @@ int main(){
 				if (w_inx1 > N1){
 				w_inx1 = N1;
 				}
+				//#######
 				for (int b_inx=0; b_inx<B1; b_inx++){
 					Y_p =	Forward(Data[data_inx], Data1[data_inx], W.W[w_inxp], W.W[w_inx1], B.B[b_inx]);
-					Loss = (Y_p - Data_out[data_inx])*(Y_p - Data_out[data_inx]);
+					Loss = Y_p - Data_out[data_inx];
+					float dZ = 2*Loss;
+					Backward(dZ, W.W[w_inxp],W.W[w_inx1], B.B[b_inx], Data[data_inx], Data1[data_inx]);
 				}
 			}
+		}
+		if (epoch % 100 == 0){
+			cout << Y_p << "\n";
 		}
 		
 	}
