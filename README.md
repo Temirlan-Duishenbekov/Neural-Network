@@ -1,6 +1,5 @@
 # Neural Network from Scratch in C++
 
-![Project banner](assets/github-banner.png)
 
 A small feedforward neural network implemented in C++ to explore how neural networks learn. The project focuses on the mechanics behind the model: forward propagation, ReLU activation, loss calculation, backpropagation, gradient-based parameter updates, and prediction after training.
 
@@ -8,7 +7,6 @@ A small feedforward neural network implemented in C++ to explore how neural netw
 
 ## Network architecture
 
-![2–3–1 neural network architecture](assets/network-architecture.png)
 
 The current design is a fully connected **2 → 3 → 1** network:
 
