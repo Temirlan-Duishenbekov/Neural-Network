@@ -118,18 +118,19 @@ int main(){
 	}
 	// Prediction after training
 	cout << "\nPrediction:\n";
-
+	float totalLoss=0;
 	for (int i = 0; i < N; i++) {
 
     float Z = W.W[0] * Data[i]
             + W.W[1] * Data1[i]
             + B.B[0];
-
     float prediction = Relu(Z);
+    totalLoss += (prediction - Data_out[i]) * (prediction - Data_out[i]);
 	cout << "Z: " << Z << " ";
     cout << "Prediction: " << prediction
          << " | Expected: " << Data_out[i]
          << "\n";
 	}
+	cout << "MSA " << totalLoss/N << endl;
 }
 
