@@ -56,7 +56,7 @@ class Waight{
 		float W[9];
 	Waight(){
 		for (int i=0; i<N1; i++){
-				W[i] = rand();
+				W[i] = ((float)rand() / RAND_MAX) * 0.2f - 0.1f;
 		}
 	}
 };
@@ -67,7 +67,7 @@ class Bais{
 		float B[4];
 	Bais(){
 		for (int i=0; i<B1; i++){
-				B[i] = rand();
+				B[i] = 0.0f;
 		}
 	}
 };
@@ -101,7 +101,7 @@ int main(){
 				if (w_inx > B1){
 					b_inx = 4;
 				}
-				float a = 0.01;
+				float a = 0.00001f;;
 				float Z = (W.W[w_inx]*Data[data_inx]) + (W.W[w_inx1]*Data1[data_inx]) + B.B[b_inx];
 				Y_P = Relu(Z);
 				float Loss = (Y_P - Data_out[data_inx]);
@@ -116,6 +116,20 @@ int main(){
 			}
 		}
 	}
-	cout << Y_P;
+	// Prediction after training
+	cout << "\nPrediction:\n";
+
+	for (int i = 0; i < N; i++) {
+
+    float Z = W.W[0] * Data[i]
+            + W.W[1] * Data1[i]
+            + B.B[0];
+
+    float prediction = Relu(Z);
+	cout << "Z: " << Z << " ";
+    cout << "Prediction: " << prediction
+         << " | Expected: " << Data_out[i]
+         << "\n";
+	}
 }
 
