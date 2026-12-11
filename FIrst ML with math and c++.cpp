@@ -5,7 +5,7 @@ using namespace std;
 
 // Number of waight
 const float N1  = 3 * 2 + 3;
-const float B1 = 3 * 1 + 1;
+const float B1 = 4;
 
 // Input 1 data
 const int N = 100;
@@ -78,56 +78,44 @@ float Relu(float x){
 		return x;
 	} else return 0;
 }
-
-//forward pass
-float Forward(float& Data, float& Data1, float& W, float& W1, float& B){
-	float Z = (Data * W + B)+(Data1 * W1 + B);
-	float Y_p = Relu(Z);
-	return Y_p;
-}
-void Backward(float dZ, float& W1, float& W2, float& B, float X1, float X2) {
-
-    float learning_rate = 0.01;
-
-    float dW1 = dZ * X1;
-    float dW2 = dZ * X2;
-    float dB = dZ;
-
-    W1 -= learning_rate * dW1;
-    W2 -= learning_rate * dW2;
-    B  -= learning_rate * dB;
+float ReluDerivative(float x) {
+    if (x > 0) {
+        return 1;
+    }
+    return 0;
 }
 int main(){
 	Waight W;
 	Bais B;
-	float Y_p = 0;
+	float Y_P = 0;
 	float Loss = 0;
 	for (int epoch=0; epoch<1000; epoch++){
 		for (int data_inx=0; data_inx<N; data_inx++){
 			for (int w_inx=0; w_inx<N1; w_inx++){
-				//#######
-				// i dont used second for because take log(n*M) i just check condition and compare each other it should like log(n+1)
-				int w_inxp = w_inx;
+				// forward pass 
 				int w_inx1 = w_inx+1;
-				if (w_inxp >= N1-1){
-					w_inxp = N1-1;
-				}
 				if (w_inx1 > N1){
-				w_inx1 = N1;
+					break;
 				}
-				//#######
-				for (int b_inx=0; b_inx<B1; b_inx++){
-					Y_p =	Forward(Data[data_inx], Data1[data_inx], W.W[w_inxp], W.W[w_inx1], B.B[b_inx]);
-					Loss = Y_p - Data_out[data_inx];
-					float dZ = 2*Loss;
-					Backward(dZ, W.W[w_inxp],W.W[w_inx1], B.B[b_inx], Data[data_inx], Data1[data_inx]);
+				int b_inx = w_inx;
+				if (w_inx > B1){
+					b_inx = 4;
 				}
+				float a = 0.01;
+				float Z = (W.W[w_inx]*Data[data_inx]) + (W.W[w_inx1]*Data1[data_inx]) + B.B[b_inx];
+				Y_P = Relu(Z);
+				float Loss = (Y_P - Data_out[data_inx]);
+				float dy_p = 2*Loss;
+				float dZ = dy_p * ReluDerivative(Z);
+				float dW1 = dZ * Data[data_inx];
+				float dW2 = dZ * Data1[data_inx];
+				float dB = dZ;
+				W.W[w_inx] -= a*dW1;
+				W.W[w_inx1] -= a*dW2;
+				B.B[b_inx] -= a*dB;
 			}
 		}
-		if (epoch % 100 == 0){
-			cout << Y_p << "\n";
-		}
-		
 	}
+	cout << Y_P;
 }
 
